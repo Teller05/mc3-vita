@@ -21,9 +21,15 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends cmake ninja-build pkg-config ca-certificates git python3
 
+      - name: Sync submodules
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive
+
       - name: Configure and build
         run: |
           cmake -B build -G "Ninja" -DCMAKE_TOOLCHAIN_FILE="${VITASDK:-/usr/local/vitasdk}/share/vita.toolchain.cmake"
+          cmake --build build --target libc_bridge || true
           cmake --build build
 
       - name: Upload VPK artifact
