@@ -30,8 +30,12 @@ int sceLibcHeapSize = 4 * 1024 * 1024;
 #endif
 
 so_module so_mod;
-void* game_thread();
-void * controls_thread();
+//void* game_thread();
+//Nuevo
+void *game_thread(void *arg);
+//void * controls_thread();
+//Nuevo
+void *controls_thread(void *arg);
 
 int main() {
     soloader_init_all();
@@ -42,9 +46,14 @@ int main() {
     JNI_OnLoad(&jvm);
 
     // DRM
-    int **lockPointer1 = (uintptr_t)so_mod.text_base + 0x0098a278; // DAT_0098a278
-    int **lockPointer2 = (uintptr_t)so_mod.text_base + 0x0098a26c; // DAT_0098a26c
-    int **lockPointer3 = (uintptr_t)so_mod.text_base + 0x0098a27c; // DAT_0098a27c
+    //int **lockPointer1 = (uintptr_t)so_mod.text_base + 0x0098a278; // DAT_0098a278
+    //int **lockPointer2 = (uintptr_t)so_mod.text_base + 0x0098a26c; // DAT_0098a26c
+    //int **lockPointer3 = (uintptr_t)so_mod.text_base + 0x0098a27c; // DAT_0098a27c
+
+    //Nuevo
+    int **lockPointer1 = (int **)((uintptr_t)so_mod.text_base + 0x0098a278); // DAT_0098a278
+    int **lockPointer2 = (int **)((uintptr_t)so_mod.text_base + 0x0098a26c); // DAT_0098a26c
+    int **lockPointer3 = (int **)((uintptr_t)so_mod.text_base + 0x0098a27c); // DAT_0098a27c
 
     *lockPointer1 = malloc(4);
     *lockPointer2 = malloc(4);
@@ -277,7 +286,11 @@ void pollPad() {
 
 //SceGxmErrorCode sceGxmPadHeartbeat(const SceGxmColorSurface *displaySurface, SceGxmSyncObject *displaySyncObject);
 
-void * controls_thread() {
+//void * controls_thread()
+//Nuevo
+void *controls_thread(void *arg){
+    //Nuevo
+    (void)arg;
     // Move to 4th core if available
     sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), 0x80000);
 
@@ -290,7 +303,11 @@ void * controls_thread() {
 
 bool is_gameplay = false;
 
-void* game_thread() {
+//void* game_thread()
+//Nuevo  
+void *game_thread(void *arg){
+    //Nuevo
+    (void)arg;
     controls_init();
     void (* Java_com_gameloft_glf_GL2JNILib_init)(JNIEnv * env, jclass clazz) = (void *)so_symbol(&so_mod, "Java_com_gameloft_glf_GL2JNILib_init");
     Java_com_gameloft_glf_GL2JNILib_init(&jni, (jclass)0x42424242);
