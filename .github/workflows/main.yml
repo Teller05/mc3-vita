@@ -25,11 +25,10 @@ jobs:
         run: |
           sudo mkdir -p /usr/local/vitasdk
           sudo chown -R "$USER:$USER" /usr/local/vitasdk
+          curl -fsSL https://github.com/vitasdk/vdpm/releases/latest/download/bootstrap-vitasdk.sh | bash
           git clone --depth=1 https://github.com/vitasdk/vdpm /tmp/vdpm
-          cd /tmp/vdpm
-          ./vdpm vita-toolchain
-          ./vdpm vita-headers
-          ./vdpm vita-libs
+          /tmp/vdpm/vdpm vita-headers
+          /tmp/vdpm/vdpm vita-libs
 
       - name: Add VitaSDK to PATH
         run: |
