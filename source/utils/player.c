@@ -281,7 +281,7 @@ void draw_2d_frame() {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, vid_tex);
         setup_2d_draw(0.0f, 0.0f, 960, 544);
-        vglDrawObjects(GL_TRIANGLE_STRIP, 4, GL_TRUE);
+        vglDrawObjects(GL_TRIANGLE_STRIP, 4);
     }
 }
 
