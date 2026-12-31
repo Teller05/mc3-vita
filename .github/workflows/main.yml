@@ -1,0 +1,39 @@
+name: Build Vita VPK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "patch-1" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build pkg-config curl git python3
+
+      - name: Install VitaSDK
+        run: |
+          curl -L -o vitasdk.tar.bz2 https://github.com/vitasdk/vdpm/releases/latest/download/vitasdk-linux-latest.tar.bz2 || true
+          git clone --depth=1 https://github.com/vitasdk/vdpm /tmp/vdpm
+          echo "VITASDK=/usr/local/vitasdk" >> $GITHUB_ENV
+          echo "/usr/local/vitasdk/bin" >> $GITHUB_PATH
+
+      - name: Configure and build
+        run: |
+          mkdir -p build && cd build
+          cmake -G "Ninja" ..
+          ninja
+
+      - name: Upload VPK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc3-vita-patch-1
+          path: build/*.vpk
