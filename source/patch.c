@@ -107,7 +107,10 @@ void Shader_SubmitSource(ShaderClass *this,int shaderType,char **string,int coun
         }
     }
 
-    SO_CONTINUE(void *, Shader_SubmitSource_hook, this, shaderType, real_string, count);
+    //SO_CONTINUE(void *, Shader_SubmitSource_hook, this, shaderType, real_string, count);
+    //Nuevo
+    uintptr_t orig_addr = Shader_SubmitSource_hook.thumb_addr ? Shader_SubmitSource_hook.thumb_addr : Shader_SubmitSource_hook.addr;
+    ((void (*)(ShaderClass *, int, char **, int))orig_addr)(this, shaderType, real_string, count);
 
     free(hash);
     if (faked) {
@@ -118,7 +121,11 @@ void Shader_SubmitSource(ShaderClass *this,int shaderType,char **string,int coun
 
 so_hook FUN_00083594_hook;
 uint32_t FUN_00083594(char * param_1, int param_2) {
-    uint32_t ret = SO_CONTINUE(uint32_t, FUN_00083594_hook, param_1, param_2);
+    //uint32_t ret = SO_CONTINUE(uint32_t, FUN_00083594_hook, param_1, param_2);
+    //Nuevo
+    uintptr_t orig_addr = FUN_00083594_hook.thumb_addr ? FUN_00083594_hook.thumb_addr : FUN_00083594_hook.addr;
+    uint32_t ret = ((uint32_t (*)(char *, int))orig_addr)(param_1, param_2);
+    
     sceClibPrintf("hash [%s] : [%u]\n", param_1, ret);
     return ret;
 }
@@ -126,8 +133,14 @@ uint32_t FUN_00083594(char * param_1, int param_2) {
 so_hook audioThread_hook;
 void * audioThread(void * arg) {
     // Move audio thread to 4th core if available
-    int ret = sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), 0x80000);
-    return SO_CONTINUE(void *, audioThread_hook, arg);
+    
+    //int ret = sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), 0x80000);
+    //return SO_CONTINUE(void *, audioThread_hook, arg);
+
+    //Nuevo
+    (void)sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), 0x80000);
+    uintptr_t orig_addr = audioThread_hook.thumb_addr ? audioThread_hook.thumb_addr : audioThread_hook.addr;
+    return ((void *(*)(void *))orig_addr)(arg);
 }
 
 void so_patch(void) {
