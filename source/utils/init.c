@@ -28,7 +28,10 @@
 #include <fios/fios.h>
 #include <stdatomic.h>
 #include <kubridge.h>
+//Nuevo
+#define SceKernelPaddrList SceKernelPaddrList_kubridge
 #include <psp2kern/kernel/sysmem/memtype.h>
+#undef SceKernelPaddrList
 #include <malloc.h>
 
 // Base address for the Android .so to be loaded at
