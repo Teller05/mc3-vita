@@ -19,7 +19,7 @@ jobs:
       - name: Install build tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends cmake ninja-build pkg-config ca-certificates git python3
+          apt-get install -y --no-install-recommends cmake ninja-build pkg-config ca-certificates git python3 make
 
       - name: Sync submodules
         run: |
@@ -30,7 +30,10 @@ jobs:
       - name: Configure and build
         run: |
           cmake -B build -G "Ninja" -DCMAKE_TOOLCHAIN_FILE="${VITASDK:-/usr/local/vitasdk}/share/vita.toolchain.cmake"
-          cmake --build build --target libc_bridge || true
+          cmake --build build --target SceLibcBridge || true
+          mkdir -p build/lib/libc_bridge/stubs
+          find build -name "libSceLibcBridge_stub.a" -exec cp -f {} build/lib/libc_bridge/stubs/ \; || true
+          ls -la build/lib/libc_bridge/stubs || true
           cmake --build build
 
       - name: Upload VPK artifact
