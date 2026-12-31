@@ -27,13 +27,24 @@ jobs:
           git submodule sync --recursive
           git submodule update --init --recursive
 
+      - name: Prepare shaders directory
+        run: |
+          mkdir -p shaders/gxp
+          ls -la shaders shaders/gxp || true
+          if command -v psp2cgc >/dev/null 2>&1; then
+            for f in shaders/*.cg shaders/**/*.cg; do
+              [ -f "$f" ] || continue
+              base="$(basename "$f" .cg)"
+              psp2cgc -f "$f" -o "shaders/gxp/${base}.gxp" || true
+            done
+          fi
+
       - name: Configure and build
         run: |
           cmake -B build -G "Ninja" -DCMAKE_TOOLCHAIN_FILE="${VITASDK:-/usr/local/vitasdk}/share/vita.toolchain.cmake"
           cmake --build build --target SceLibcBridge || true
           mkdir -p build/lib/libc_bridge/stubs
           find build -name "libSceLibcBridge_stub.a" -exec cp -f {} build/lib/libc_bridge/stubs/ \; || true
-          ls -la build/lib/libc_bridge/stubs || true
           cmake --build build
 
       - name: Upload VPK artifact
