@@ -23,6 +23,7 @@ jobs:
 
       - name: Sync submodules
         run: |
+          git config --global --add safe.directory '*'
           git submodule sync --recursive
           git submodule update --init --recursive
 
