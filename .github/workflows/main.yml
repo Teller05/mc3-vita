@@ -23,6 +23,7 @@ jobs:
 
       - name: Install VitaSDK
         run: |
+          sudo rm -rf /usr/local/vitasdk
           sudo mkdir -p /usr/local/vitasdk
           sudo chown -R "$USER:$USER" /usr/local/vitasdk
           curl -fsSL https://github.com/vitasdk/vdpm/releases/latest/download/bootstrap-vitasdk.sh | bash
