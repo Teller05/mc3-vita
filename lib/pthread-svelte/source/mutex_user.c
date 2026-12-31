@@ -1,4 +1,6 @@
 #include "_pthread-svelte_internal.h"
+//Nuevo
+#include <psp2/kernel/clib.h>
 
 #define MUTEXATTR_TYPE_MASK     0x000f
 #define MUTEXATTR_SHARED_MASK   0x0010
