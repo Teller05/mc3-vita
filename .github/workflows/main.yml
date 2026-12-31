@@ -8,29 +8,37 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VITASDK: /usr/local/vitasdk
     steps:
       - name: Checkout with submodules
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Install dependencies
+      - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build pkg-config curl git python3
+          sudo apt-get install -y --no-install-recommends cmake ninja-build pkg-config ca-certificates curl git python3 bzip2
 
       - name: Install VitaSDK
         run: |
-          curl -L -o vitasdk.tar.bz2 https://github.com/vitasdk/vdpm/releases/latest/download/vitasdk-linux-latest.tar.bz2 || true
+          sudo mkdir -p /usr/local/vitasdk
+          sudo chown -R "$USER:$USER" /usr/local/vitasdk
           git clone --depth=1 https://github.com/vitasdk/vdpm /tmp/vdpm
-          echo "VITASDK=/usr/local/vitasdk" >> $GITHUB_ENV
-          echo "/usr/local/vitasdk/bin" >> $GITHUB_PATH
+          cd /tmp/vdpm
+          ./vdpm vita-toolchain
+          ./vdpm vita-headers
+          ./vdpm vita-libs
+
+      - name: Add VitaSDK to PATH
+        run: |
+          echo "$VITASDK/bin" >> "$GITHUB_PATH"
 
       - name: Configure and build
         run: |
-          mkdir -p build && cd build
-          cmake -G "Ninja" ..
-          ninja
+          cmake -B build -G "Ninja" -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
+          cmake --build build
 
       - name: Upload VPK artifact
         uses: actions/upload-artifact@v4
