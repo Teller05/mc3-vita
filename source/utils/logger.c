@@ -23,7 +23,9 @@
 #define COLOR_END    "\033[0m"
 
 static SceKernelLwMutexWork _log_mutex;
-static atomic_bool _log_mutex_ready = ATOMIC_VAR_INIT(false);
+//static atomic_bool _log_mutex_ready = ATOMIC_VAR_INIT(false);
+//Nuevo
+static atomic_bool _log_mutex_ready = false;
 
 // Buffer A is used to adjust the format string.
 static char buffer_a[2048];
