@@ -1,4 +1,5 @@
 #include "_pthread-svelte_internal.h"
+#include <psp2/kernel/clib.h>
 
 static const pthread_svelte_cond_t _cond_static_initializer = PTHREAD_SVELTE_COND_INITIALIZER;
 ALWAYS_INLINE int is_statically_allocated(const pthread_svelte_cond_t * cond) {
