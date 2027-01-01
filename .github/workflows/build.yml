@@ -9,11 +9,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout v1.0 source
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: 41df949
+          fetch-depth: 0
           submodules: recursive
+
+      - name: Checkout v1.0 commit
+        run: |
+          git checkout 41df949
+          git submodule update --init --recursive
 
       - name: Install build tools
         run: |
