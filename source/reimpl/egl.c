@@ -13,6 +13,7 @@
 #include <string.h>
 #include <stdlib.h>
 
+#if 0
 EGLBoolean eglInitialize(EGLDisplay dpy, EGLint *major, EGLint *minor) {
     l_debug("eglInitialize(0x%x)", (int)dpy);
 
@@ -345,3 +346,4 @@ EGLBoolean eglGetConfigs(EGLDisplay display, EGLConfig * configs,
 
     return EGL_TRUE;
 }
+#endif
