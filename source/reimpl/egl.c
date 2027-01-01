@@ -13,8 +13,12 @@
 #include <string.h>
 #include <stdlib.h>
 
+//Nuevo
+#define EGL_WEAK __attribute__((weak))
 
-EGLBoolean eglInitialize(EGLDisplay dpy, EGLint *major, EGLint *minor) {
+//EGLBoolean eglInitialize(EGLDisplay dpy, EGLint *major, EGLint *minor) {
+//Nuevo
+EGL_WEAK EGLBoolean eglInitialize(EGLDisplay dpy, EGLint *major, EGLint *minor) {
     l_debug("eglInitialize(0x%x)", (int)dpy);
 
     gl_init();
@@ -25,7 +29,10 @@ EGLBoolean eglInitialize(EGLDisplay dpy, EGLint *major, EGLint *minor) {
     return EGL_TRUE;
 }
 
-EGLBoolean eglQueryContext(EGLDisplay dpy, EGLContext ctx, EGLint attribute,
+//EGLBoolean eglQueryContext(EGLDisplay dpy, EGLContext ctx, EGLint attribute,
+                           //EGLint *value) {
+
+EGL_WEAK EGLBoolean eglQueryContext(EGLDisplay dpy, EGLContext ctx, EGLint attribute,
                            EGLint *value) {
     EGLBoolean ret = EGL_TRUE;
     switch (attribute) {
@@ -51,7 +58,10 @@ EGLBoolean eglQueryContext(EGLDisplay dpy, EGLContext ctx, EGLint attribute,
 }
 
 
-EGLBoolean eglQuerySurface(EGLDisplay dpy, EGLSurface eglSurface,
+//EGLBoolean eglQuerySurface(EGLDisplay dpy, EGLSurface eglSurface,
+                           //EGLint attribute, EGLint *value) {
+
+EGL_WEAK EGLBoolean eglQuerySurface(EGLDisplay dpy, EGLSurface eglSurface,
                            EGLint attribute, EGLint *value) {
     EGLBoolean ret = EGL_TRUE;
     switch (attribute) {
@@ -116,7 +126,10 @@ EGLBoolean eglQuerySurface(EGLDisplay dpy, EGLSurface eglSurface,
 }
 
 
-EGLBoolean eglGetConfigAttrib(EGLDisplay display, EGLConfig config,
+//EGLBoolean eglGetConfigAttrib(EGLDisplay display, EGLConfig config,
+                              //EGLint attribute, EGLint * value) {
+//Nuevo
+EGL_WEAK EGLBoolean eglGetConfigAttrib(EGLDisplay display, EGLConfig config,
                               EGLint attribute, EGLint * value) {
     switch (attribute) {
         case EGL_ALPHA_SIZE: {
@@ -254,7 +267,12 @@ EGLBoolean eglGetConfigAttrib(EGLDisplay display, EGLConfig config,
     return EGL_TRUE;
 }
 
-EGLBoolean eglChooseConfig(EGLDisplay dpy, const EGLint *attrib_list,
+//EGLBoolean eglChooseConfig(EGLDisplay dpy, const EGLint *attrib_list,
+                           //EGLConfig *configs, EGLint config_size,
+                           //EGLint *num_config) {
+
+    //Nuevo
+    EGL_WEAK EGLBoolean eglChooseConfig(EGLDisplay dpy, const EGLint *attrib_list,
                            EGLConfig *configs, EGLint config_size,
                            EGLint *num_config) {
     if (!num_config) {
@@ -272,43 +290,64 @@ EGLBoolean eglChooseConfig(EGLDisplay dpy, const EGLint *attrib_list,
     return EGL_TRUE;
 }
 
-EGLContext eglCreateContext(EGLDisplay dpy, EGLConfig config,
+//EGLContext eglCreateContext(EGLDisplay dpy, EGLConfig config,
+                            //EGLContext share_context,
+                            //const EGLint *attrib_list) {
+
+//Nuevo
+EGL_WEAK EGLContext eglCreateContext(EGLDisplay dpy, EGLConfig config,
                             EGLContext share_context,
                             const EGLint *attrib_list) {
     // Just something that is a valid pointer which can be freed later
     return strdup("ctx");
 }
 
-EGLSurface eglCreateWindowSurface(EGLDisplay dpy, EGLConfig config,
+//EGLSurface eglCreateWindowSurface(EGLDisplay dpy, EGLConfig config,
+                                  //void * win, const EGLint *attrib_list) {
+//Nuevo
+EGL_WEAK EGLSurface eglCreateWindowSurface(EGLDisplay dpy, EGLConfig config,
                                   void * win, const EGLint *attrib_list) {
     // Just something that is a valid pointer which can be freed later
     return strdup("surface");
 }
 
-EGLBoolean eglMakeCurrent(EGLDisplay dpy, EGLSurface draw, EGLSurface read,
+//EGLBoolean eglMakeCurrent(EGLDisplay dpy, EGLSurface draw, EGLSurface read,
+                          //EGLContext ctx) {
+//Nuevo
+EGL_WEAK EGLBoolean eglMakeCurrent(EGLDisplay dpy, EGLSurface draw, EGLSurface read,
                           EGLContext ctx) {
     return EGL_TRUE;
 }
 
-EGLBoolean eglDestroyContext (EGLDisplay dpy, EGLContext ctx) {
+//EGLBoolean eglDestroyContext (EGLDisplay dpy, EGLContext ctx) {
+//Nuevo
+EGL_WEAK EGLBoolean eglDestroyContext (EGLDisplay dpy, EGLContext ctx) {
     if (ctx) free(ctx);
     return EGL_TRUE;
 }
 
-EGLBoolean eglDestroySurface (EGLDisplay dpy, EGLSurface surface) {
+//EGLBoolean eglDestroySurface (EGLDisplay dpy, EGLSurface surface) {
+//Nuevo
+EGL_WEAK EGLBoolean eglDestroySurface (EGLDisplay dpy, EGLSurface surface) {
     if (surface) free(surface);
     return EGL_TRUE;
 }
 
-EGLBoolean eglTerminate(EGLDisplay dpy) {
+//EGLBoolean eglTerminate(EGLDisplay dpy) {
+//Nuevo
+EGL_WEAK EGLBoolean eglTerminate(EGLDisplay dpy) {
     return EGL_TRUE;
 }
 
-EGLContext eglGetCurrentContext (void) {
+//EGLContext eglGetCurrentContext (void) {
+//Nuevo
+EGL_WEAK EGLContext eglGetCurrentContext (void) {
     return strdup("ctx");
 }
 
-char const * eglQueryString(EGLDisplay display, EGLint name) {
+//char const * eglQueryString(EGLDisplay display, EGLint name) {
+//Nuevo
+EGL_WEAK char const * eglQueryString(EGLDisplay display, EGLint name) {
     switch (name) {
     case EGL_CLIENT_APIS:
         return "OpenGL OpenGL_ES";
@@ -331,7 +370,10 @@ char const * eglQueryString(EGLDisplay display, EGLint name) {
     }
 }
 
-EGLBoolean eglGetConfigs(EGLDisplay display, EGLConfig * configs,
+//EGLBoolean eglGetConfigs(EGLDisplay display, EGLConfig * configs,
+                         //EGLint config_size, EGLint * num_config) {
+//Nuevo
+EGL_WEAK EGLBoolean eglGetConfigs(EGLDisplay display, EGLConfig * configs,
                          EGLint config_size, EGLint * num_config) {
     if (!num_config) {
         l_error("eglGetConfigs / EGL_BAD_PARAMETER");
