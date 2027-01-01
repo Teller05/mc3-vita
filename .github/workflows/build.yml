@@ -1,0 +1,45 @@
+name: Build MC3 softfp
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ softfp-sky ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v1.0 source
+        uses: actions/checkout@v4
+        with:
+          ref: 41df949
+          submodules: recursive
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make git cmake curl bzip2 xz-utils python3 p7zip-full
+
+      - name: Install vitasdk-softfp
+        run: |
+          git clone https://github.com/vitasdk-softfp/vdpm /tmp/vdpm
+          cd /tmp/vdpm
+          ./bootstrap-vitasdk.sh
+          export VITASDK=/usr/local/vitasdk
+          export PATH=$VITASDK/bin:$PATH
+          ./install-all.sh
+          echo "VITASDK=/usr/local/vitasdk" >> $GITHUB_ENV
+          echo "/usr/local/vitasdk/bin" >> $GITHUB_PATH
+
+      - name: Configure and build
+        run: |
+          export VITASDK=/usr/local/vitasdk
+          export PATH=$VITASDK/bin:$PATH
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j$(nproc)
+
+      - name: Upload VPK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc3-softfp-vpk
+          path: build/*.vpk
