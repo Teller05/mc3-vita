@@ -43,7 +43,7 @@ jobs:
         run: |
           git clone https://github.com/Rinnegatamante/vitaGL.git /tmp/vitaGL
           cd /tmp/vitaGL
-          make -f Makefile.vita install -j$(nproc)
+          make install -j$(nproc)
 
 
       - name: Configure and build
