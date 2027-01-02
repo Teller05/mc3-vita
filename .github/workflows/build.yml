@@ -64,6 +64,12 @@ jobs:
                   lines = [ln for ln in txt.splitlines() if "source/reimpl/egl.c" not in ln]
                   cmake_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
+
+      - name: Inspect shaders and VPK rules
+        run: |
+          ls -la shaders || true
+          find shaders -maxdepth 3 2>/dev/null || true
+          grep -n -C 5 "shaders/gxp\|vpk" CMakeLists.txt || true
           
       - name: Configure and build
         run: |
