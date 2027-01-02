@@ -48,6 +48,23 @@ jobs:
               open(p, "w", encoding="utf-8").write(txt.replace(old, new, 1))
           EOF
 
+      - name: Resolve EGL multiple definition with vitaGL
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+
+          egl_c = Path("source/reimpl/egl.c")
+          if egl_c.exists():
+              egl_c.write_text("/* Disabled: vitaGL already provides EGL symbols in this softfp build */\n", encoding="utf-8")
+
+          cmake_file = Path("CMakeLists.txt")
+          if cmake_file.exists():
+              txt = cmake_file.read_text(encoding="utf-8")
+              if "source/reimpl/egl.c" in txt:
+                  lines = [ln for ln in txt.splitlines() if "source/reimpl/egl.c" not in ln]
+                  cmake_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          EOF
+          
       - name: Configure and build
         run: |
           export VITASDK=/usr/local/vitasdk
