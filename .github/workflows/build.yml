@@ -43,8 +43,8 @@ jobs:
           p = "source/utils/init.c"
           txt = open(p, "r", encoding="utf-8").read()
           old = "#include <psp2kern/kernel/sysmem/memtype.h>"
-          new = "/* " + old + " */"
-          if old in txt and new not in txt:
+          new = "#include <psp2/kernel/sysmem.h>\n#ifndef SCE_KERNEL_MEMBLOCK_TYPE_USER_RX\n#define SCE_KERNEL_MEMBLOCK_TYPE_USER_RX 0x0C20D080\n#endif"
+          if old in txt and "SCE_KERNEL_MEMBLOCK_TYPE_USER_RX 0x0C20D080" not in txt:
               open(p, "w", encoding="utf-8").write(txt.replace(old, new, 1))
           EOF
 
