@@ -70,6 +70,16 @@ jobs:
           ls -la shaders || true
           find shaders -maxdepth 3 2>/dev/null || true
           grep -n -C 5 "shaders/gxp\|vpk" CMakeLists.txt || true
+
+      - name: Check shader compiler & compile GXP
+        run: |
+          set -e
+          export VITASDK=/usr/local/vitasdk
+          export PATH=$VITASDK/bin:$PATH
+          which arm-vita-eabi-psp2cgc || find /usr/local/vitasdk -maxdepth 4 -iname "*cgc*" || true
+          python3 shaders/compile.py --help || true
+          python3 shaders/compile.py
+          ls -la shaders/gxp | head -n 30
           
       - name: Configure and build
         run: |
