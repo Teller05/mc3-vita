@@ -36,7 +36,17 @@ jobs:
           ./install-all.sh
           echo "VITASDK=/usr/local/vitasdk" >> $GITHUB_ENV
           echo "/usr/local/vitasdk/bin" >> $GITHUB_PATH
-          ls -la /usr/local/vitasdk/arm-vita-eabi/include/vitaGL.h /usr/local/vitasdk/arm-vita-eabi/include/kubridge.h /usr/local/vitasdk/arm-vita-eabi/include/zlib.h
+
+      - name: Fix kubridge/psp2kern header conflict
+        run: |
+          python3 - <<'EOF'
+          p = "source/utils/init.c"
+          txt = open(p, "r", encoding="utf-8").read()
+          old = "#include <psp2kern/kernel/sysmem/memtype.h>"
+          new = "/* " + old + " */"
+          if old in txt and new not in txt:
+              open(p, "w", encoding="utf-8").write(txt.replace(old, new, 1))
+          EOF
 
       - name: Configure and build
         run: |
