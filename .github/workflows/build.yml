@@ -27,22 +27,16 @@ jobs:
 
       - name: Install vitasdk-softfp
         run: |
+          set -e
           git clone https://github.com/vitasdk-softfp/vdpm /tmp/vdpm
           cd /tmp/vdpm
           ./bootstrap-vitasdk.sh
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
-
-      - name: Fix kubridge/psp2kern header conflict
-        run: |
-          python3 - <<'EOF'
-          p = "source/utils/init.c"
-          txt = open(p, "r", encoding="utf-8").read()
-          old = "#include <psp2kern/kernel/sysmem/memtype.h>"
-          new = "/* " + old + " */"
-          if old in txt and new not in txt:
-              open(p, "w", encoding="utf-8").write(txt.replace(old, new, 1))
-          EOF
+          ./install-all.sh
+          echo "VITASDK=/usr/local/vitasdk" >> $GITHUB_ENV
+          echo "/usr/local/vitasdk/bin" >> $GITHUB_PATH
+          ls -la /usr/local/vitasdk/arm-vita-eabi/include/vitaGL.h /usr/local/vitasdk/arm-vita-eabi/include/kubridge.h /usr/local/vitasdk/arm-vita-eabi/include/zlib.h
 
       - name: Configure and build
         run: |
@@ -50,3 +44,9 @@ jobs:
           export PATH=$VITASDK/bin:$PATH
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
           cmake --build build -j$(nproc)
+
+      - name: Upload VPK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc3-softfp-vpk
+          path: build/*.vpk
