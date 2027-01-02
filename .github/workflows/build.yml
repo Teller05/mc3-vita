@@ -32,20 +32,21 @@ jobs:
           ./bootstrap-vitasdk.sh
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
-          ./install-all.sh
-          echo "VITASDK=/usr/local/vitasdk" >> $GITHUB_ENV
-          echo "/usr/local/vitasdk/bin" >> $GITHUB_PATH
+
+      - name: Fix kubridge/psp2kern header conflict
+        run: |
+          python3 - <<'EOF'
+          p = "source/utils/init.c"
+          txt = open(p, "r", encoding="utf-8").read()
+          old = "#include <psp2kern/kernel/sysmem/memtype.h>"
+          new = "/* " + old + " */"
+          if old in txt and new not in txt:
+              open(p, "w", encoding="utf-8").write(txt.replace(old, new, 1))
+          EOF
 
       - name: Configure and build
         run: |
           export VITASDK=/usr/local/vitasdk
           export PATH=$VITASDK/bin:$PATH
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-            -DCMAKE_C_FLAGS="-D__PSP2KERN_TYPES_H__ -include kubridge.h"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
           cmake --build build -j$(nproc)
-
-      - name: Upload VPK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: mc3-softfp-vpk
-          path: build/*.vpk
